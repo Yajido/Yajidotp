@@ -2,29 +2,20 @@ import { showModal } from './ui.js';
 import { db, auth } from './firebase.js';
 
 // ==========================================
-// 1. KONFIGURASI PROVIDER (HANYA COD & CEP)
+// 1. KONFIGURASI PROVIDER (HANYA COD)
 // ==========================================
 const PROVIDERS = {
     "smscode": {
         name: "COD",
-        url: "https://smscode.laflimah1.workers.dev",
+        url: "https://hp4.tantriwijayanti54.workers.dev",
         currency: "IDR",
         minPrice: 0,
         maxPrice: 1500,
         countries: ["ID", "PH"]
-    },
-    "otpcepat": {
-        name: "CEP",
-        url: "https://otpcepat.laflimah1.workers.dev",
-        currency: "IDR",
-        minPrice: 0,
-        maxPrice: 1500,
-        countries: ["ID", "VN"]
     }
 };
 
-let activeProviderKey = localStorage.getItem('xurel_provider') || "smscode";
-if (!PROVIDERS[activeProviderKey]) activeProviderKey = "smscode";
+let activeProviderKey = "smscode";
 let BASE_URL = PROVIDERS[activeProviderKey].url;
 
 let currentServerName = "";
@@ -155,7 +146,10 @@ function cleanOpName(name) {
 }
 
 function syncProviderContext() {
+    activeProviderKey = "smscode";
+    localStorage.setItem('xurel_provider', activeProviderKey);
     BASE_URL = PROVIDERS[activeProviderKey].url;
+
     const allowed = PROVIDERS[activeProviderKey].countries || ["ID"];
     const savedCountry = localStorage.getItem(`xurel_country_${activeProviderKey}`) || localStorage.getItem('xurel_country');
     activeCountry = allowed.includes(savedCountry) ? savedCountry : allowed[0];
@@ -167,7 +161,7 @@ function syncProviderContext() {
 }
 
 // ==========================================
-// 3. KONTROL NEGARA KHUSUS (COD: ID, PH | CEP: ID, VN)
+// 3. KONTROL NEGARA KHUSUS (COD: ID, PH)
 // ==========================================
 export function updateCountryDropdown() {
     const countrySelect = document.getElementById('sms-country');
@@ -182,8 +176,7 @@ export function updateCountryDropdown() {
 
     const flagMap = {
         ID: '<option value="ID">🇮🇩 ID</option>',
-        PH: '<option value="PH">🇵🇭 PH</option>',
-        VN: '<option value="VN">🇻🇳 VN</option>'
+        PH: '<option value="PH">🇵🇭 PH</option>'
     };
 
     countrySelect.innerHTML = allowed.map(code => flagMap[code] || `<option value="${code}">${code}</option>`).join('');
@@ -302,8 +295,7 @@ async function initSms() {
 
 export async function changeSmsProvider() {
     const provEl = document.getElementById('sms-provider');
-    const nextKey = provEl ? provEl.value : activeProviderKey;
-    if (!PROVIDERS[nextKey]) return;
+    const nextKey = provEl && PROVIDERS[provEl.value] ? provEl.value : "smscode";
 
     activeProviderKey = nextKey;
     localStorage.setItem('xurel_provider', activeProviderKey);
@@ -447,7 +439,7 @@ async function updateSmsBal() {
 }
 
 // ==========================================
-// 5. HARGA & LISTING (COD & CEP)
+// 5. HARGA & LISTING (COD)
 // ==========================================
 export function toggleFavoritePrice(priceStr) {
     if (favoritePrices.includes(priceStr)) favoritePrices = favoritePrices.filter(x => x !== priceStr);
@@ -571,7 +563,7 @@ window.openProviderMenu = openProviderMenu;
 // ==========================================
 function createCardHTML(oId, phone, priceDisplay, resendState, cancelState, replaceState, otpDisplay, isDone = false, isRecycled = false, expireTime = 0, operatorName = "UNKNOWN", isHidden = false) {
     const doneStyle = isDone ? 'style="background:#e6f4ea; color:var(--fb-green); border-color:var(--fb-green);"' : 'disabled';
-    const bColor = activeProviderKey === "smscode" ? "#0088cc" : "#ff7b00";
+    const bColor = "#0088cc";
 
     const phoneColorStyle = isRecycled ? 'color: var(--fb-red);' : '';
     const recycledBadge = isRecycled ? `<span style="font-size:9px; color:#fff; background:var(--fb-red); padding:2px 5px; border-radius:4px; margin-left:8px;">DAUR ULANG</span>` : '';
